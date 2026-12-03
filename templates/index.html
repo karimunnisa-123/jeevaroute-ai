@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102d28" />
+  <title>JeevaRoute AI — Protect every life. Protect every livelihood.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="JeevaRoute home" onclick="navigate('overview');return false;">
+        <span class="brand-mark">✳</span>
+        <span><strong>jeeva<span>route</span></strong><small>AI RESPONSE NETWORK</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview" onclick="navigate('overview')"><span class="nav-icon">◫</span> Command center</button>
+        <button class="nav-item" data-page="households" onclick="navigate('households')"><span class="nav-icon">♧</span> Households <span class="nav-count" id="navHouseholdCount">05</span></button>
+        <button class="nav-item" data-page="shelters" onclick="navigate('shelters')"><span class="nav-icon">⌂</span> Safe shelters</button>
+        <button class="nav-item" data-page="allocation" onclick="navigate('allocation')"><span class="nav-icon">◈</span> Allocation lab</button>
+        <button class="nav-item" data-page="preparedness" onclick="navigate('preparedness')"><span class="nav-icon">⚑</span> Live alerts & readiness</button>
+        <button class="nav-item" data-page="map" onclick="navigate('map')"><span class="nav-icon">⌖</span> Field map</button>
+        <button class="nav-item" data-page="operations" onclick="navigate('operations')"><span class="nav-icon">⇄</span> Dispatch & recovery</button>
+        <button class="nav-item" data-page="agents" onclick="navigate('agents')"><span class="nav-icon">✺</span> Agent activity</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <div class="note-icon">ⓘ</div>
+        <strong>Simulation workspace</strong>
+        <p>All people, locations, capacities and vehicles are fictional demo data.</p>
+      </div>
+      <div class="profile-row">
+        <div class="profile-avatar">JR</div>
+        <div><strong>Response operator</strong><small>Local demo session</small></div>
+        <span class="profile-dots">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Operations</span><b>/</b><strong id="breadcrumbCurrent">Command center</strong></div>
+        <div class="topbar-right"><span class="simulation-pill"><i></i> SIMULATION MODE</span><button class="icon-button" title="Refresh data" onclick="loadDashboard()">↻</button><div class="top-date" id="todayLabel">DEC 03, 2026</div></div>
+      </header>
+
+      <section class="page-section active" id="page-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> COMMUNITY RESILIENCE / COASTAL RESPONSE</div><h1>Protect every life.<br><em>Protect every livelihood.</em></h1><p class="heading-copy">One coordinated view of households, livestock, shelters and the people moving them to safety.</p></div>
+          <div class="heading-actions"><button class="button button-secondary" onclick="openHouseholdModal()">＋ Register household</button><button class="button button-primary" id="runPlanBtn" onclick="runCoordination()"><span>◈</span> Preview allocation</button></div>
+        </div>
+
+        <div class="alert-strip">
+          <div class="alert-symbol">⚑</div>
+          <div class="alert-main"><div class="alert-meta"><span class="alert-label">ACTIVE SCENARIO</span><span class="severity-tag" id="alertSeverityTag">WATCH</span><span class="sim-label">SIMULATED / NOT AN OFFICIAL ALERT</span></div><strong id="alertText">Loading demo alert…</strong><small id="alertSubtext">Confirm all real warnings with district authorities and official disaster-management channels.</small></div>
+          <button class="text-button" onclick="openAlertModal()">Edit scenario <span>↗</span></button>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card"><div class="metric-top"><span>Households registered</span><span class="metric-icon sand">♧</span></div><div class="metric-value" id="metricHouseholds">—</div><div class="metric-foot"><span class="metric-foot-dot"></span> Demo households in response area</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Animals listed</span><span class="metric-icon mint">♞</span></div><div class="metric-value" id="metricAnimals">—</div><div class="metric-foot">Across all registered households</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Available shelters</span><span class="metric-icon blue">⌂</span></div><div class="metric-value" id="metricShelters">—</div><div class="metric-foot">Listed in the simulated network</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Transport units free</span><span class="metric-icon peach">⇄</span></div><div class="metric-value" id="metricVehicles">—</div><div class="metric-foot">Vehicle availability in demo data</div></article>
+        </div>
+
+        <div class="content-grid map-grid">
+          <section class="panel map-panel">
+            <div class="panel-heading"><div><div class="eyebrow">RESPONSE AREA</div><h2>Community overview</h2></div><div class="map-legend"><span><i class="legend-dot household-dot"></i> Households</span><span><i class="legend-dot shelter-dot"></i> Shelters</span><span><i class="legend-line"></i> Proposed handover</span></div></div>
+            <div class="map-canvas" id="mapCanvas">
+              <svg class="map-art" viewBox="0 0 900 490" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs><pattern id="mapGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 36 0 L 0 0 0 36" fill="none" stroke="#d8ded2" stroke-width="1" opacity=".6"/></pattern></defs>
+                <rect width="900" height="490" fill="#edf0e7"/><rect width="900" height="490" fill="url(#mapGrid)"/>
+                <path d="M-20 360 C130 310 170 420 310 365 S520 270 650 330 S820 410 930 330" fill="none" stroke="#d1ddcd" stroke-width="56" opacity=".75"/>
+                <path d="M-20 360 C130 310 170 420 310 365 S520 270 650 330 S820 410 930 330" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8" opacity=".9"/>
+                <path d="M180 -20 C210 110 330 150 360 260 S480 410 520 520" fill="none" stroke="#d7dfd3" stroke-width="34"/>
+                <path d="M180 -20 C210 110 330 150 360 260 S480 410 520 520" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 7"/>
+                <path d="M600 -20 C560 80 640 150 610 250 S680 390 740 520" fill="none" stroke="#d7dfd3" stroke-width="22"/>
+                <path d="M600 -20 C560 80 640 150 610 250 S680 390 740 520" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 7"/>
+                <path d="M720 0 C670 70 710 125 780 170 C830 202 850 264 910 275 L910 0Z" fill="#d7e7e2" opacity=".95"/>
+                <path d="M720 0 C670 70 710 125 780 170 C830 202 850 264 910 275" fill="none" stroke="#b8d1c7" stroke-width="3"/>
+                <g fill="#cbd5c3" opacity=".7"><rect x="65" y="90" width="78" height="35" rx="7"/><rect x="390" y="72" width="105" height="40" rx="7"/><rect x="740" y="360" width="95" height="50" rx="7"/><rect x="75" y="260" width="88" height="48" rx="7"/><rect x="440" y="405" width="90" height="36" rx="7"/></g>
+                <g fill="#98aa91" font-size="12" font-family="DM Sans, sans-serif" letter-spacing="1.5"><text x="54" y="66">NORTH SECTOR</text><text x="350" y="32">EAST RIDGE</text><text x="710" y="305">COASTAL EDGE</text><text x="60" y="335">LOW-LYING AREA</text></g>
+              </svg>
+              <svg id="mapOverlay" class="map-overlay" viewBox="0 0 900 490" preserveAspectRatio="none" aria-label="Simulated household and shelter locations"></svg>
+              <div class="map-compass"><span>N</span>↑</div><div class="map-scale"><i></i><span>SCHEMATIC / NOT FOR NAVIGATION</span></div>
+              <div class="map-empty" id="mapEmpty" hidden>No records to display.</div>
+            </div>
+            <div class="map-footer"><span><b id="mapHouseholdCount">0</b> household points</span><span><b id="mapShelterCount">0</b> shelter points</span><span class="map-caveat">Illustrative coordinates only · Not a live operational map</span></div>
+          </section>
+
+          <section class="panel dispatch-panel">
+            <div class="panel-heading"><div><div class="eyebrow">AGENT ORCHESTRATION</div><h2>Response readiness</h2></div><span class="live-pulse"><i></i> SYSTEM READY</span></div>
+            <div class="agent-stack">
+              <div class="agent-row"><div class="agent-avatar alert-agent">⚑</div><div class="agent-info"><strong>Alert Agent</strong><small>Hazard context & urgency</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar inventory-agent">♧</div><div class="agent-info"><strong>Animal Inventory Agent</strong><small>Species, count & care needs</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar matching-agent">⌂</div><div class="agent-info"><strong>Shelter Matching Agent</strong><small>Species fit & available capacity</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar logistics-agent">⇄</div><div class="agent-info"><strong>Logistics Agent</strong><small>Demo vehicle allocation</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar recovery-agent">♡</div><div class="agent-info"><strong>Recovery Agent</strong><small>Handover & reunification</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar logistics-agent">◈</div><div class="agent-info"><strong>Resource Allocation Agent</strong><small>Global shelter + vehicle planning</small></div><span class="agent-state">READY</span></div>
+              <div class="agent-row"><div class="agent-avatar alert-agent">⌁</div><div class="agent-info"><strong>Official Alert Intake Agent</strong><small>NDMA SACHET RSS source intake</small></div><span class="agent-state">ON DEMAND</span></div>
+              <div class="agent-row"><div class="agent-avatar recovery-agent">✳</div><div class="agent-info"><strong>Preparedness Agent</strong><small>Readiness gaps & multilingual checklist</small></div><span class="agent-state">READY</span></div>
+            </div>
+            <div class="readiness-note"><span>✳</span><p><strong>Human approval is always required.</strong><br>AI recommendations are drafts, not dispatch orders.</p></div>
+            <button class="button button-primary button-full" onclick="runCoordination()">Run coordination workflow <span>→</span></button>
+            <button class="button button-quiet button-full" onclick="navigate('agents')">View agent decisions</button>
+          </section>
+        </div>
+
+        <div class="section-heading-row"><div><div class="eyebrow">PEOPLE & ANIMALS</div><h2>Household response queue</h2></div><button class="text-button" onclick="navigate('households')">View all households ↗</button></div>
+        <section class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>HOUSEHOLD / OWNER</th><th>LOCATION</th><th>ANIMAL INVENTORY</th><th>CARE NOTES</th><th>STATUS</th><th></th></tr></thead><tbody id="homeHouseholdRows"><tr><td colspan="6" class="loading-cell">Loading response queue…</td></tr></tbody></table></div></section>
+      </section>
+
+      <section class="page-section" id="page-households">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">COMMUNITY REGISTRY</div><h1>Households & <em>animal inventory.</em></h1><p class="heading-copy">Record who needs support and which animals depend on the household.</p></div><button class="button button-primary" onclick="openHouseholdModal()">＋ Register household</button></div>
+        <div class="metrics-grid mini-metrics"><article class="metric-card"><div class="metric-top"><span>Registered households</span><span class="metric-icon sand">♧</span></div><div class="metric-value" id="hhTotal">—</div></article><article class="metric-card"><div class="metric-top"><span>Animals recorded</span><span class="metric-icon mint">♞</span></div><div class="metric-value" id="hhAnimals">—</div></article><article class="metric-card"><div class="metric-top"><span>Need review</span><span class="metric-icon peach">!</span></div><div class="metric-value" id="hhReview">—</div></article></div>
+        <section class="panel table-panel"><div class="panel-heading"><div><div class="eyebrow">REGISTRY</div><h2>Registered households</h2></div><span class="data-count" id="householdCountLabel">0 records</span></div><div class="table-wrap"><table><thead><tr><th>HOUSEHOLD / OWNER</th><th>VILLAGE</th><th>ANIMALS</th><th>ANIMAL UNITS*</th><th>SPECIAL CARE NOTES</th><th>OWNER CONSENT</th></tr></thead><tbody id="allHouseholdRows"></tbody></table></div><div class="table-note">* Animal units are an internal prototype weighting used only to compare demo capacity. They are not a veterinary or transport standard.</div></section>
+      </section>
+
+      <section class="page-section" id="page-shelters">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">RESOURCE NETWORK</div><h1>Safe shelters & <em>available fleet.</em></h1><p class="heading-copy">Review each simulated shelter's species compatibility, care facilities and capacity.</p></div><button class="button button-secondary" onclick="resetDemo()">↺ Reset demo data</button></div>
+        <div class="two-column-panels"><section class="panel"><div class="panel-heading"><div><div class="eyebrow">HOST LOCATIONS</div><h2>Temporary shelters</h2></div><span class="data-count" id="shelterCountLabel">0 shelters</span></div><div id="shelterCards" class="shelter-list"></div></section><section class="panel"><div class="panel-heading"><div><div class="eyebrow">TRANSPORT RESOURCES</div><h2>Vehicle availability</h2></div><span class="data-count" id="vehicleCountLabel">0 vehicles</span></div><div id="vehicleCards" class="vehicle-list"></div><div class="safety-footnote"><strong>Before dispatch:</strong> verify animal handling capability, vehicle fitness, legal requirements, driver availability and road conditions with the relevant local authority.</div></section></div>
+      </section>
+
+      <section class="page-section" id="page-allocation">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">GLOBAL RESOURCE OPTIMIZATION</div><h1>Make every resource <em>count.</em></h1><p class="heading-copy">Compare all eligible households, shelters and vehicles together. The optimizer maximizes coverage first, then care-attention priority and match quality.</p></div><div class="heading-actions"><button class="button button-secondary" onclick="previewAllocation()">↻ Refresh preview</button><button class="button button-primary" id="applyAllocationBtn" onclick="applyAllocation()" disabled>Apply optimized plan →</button></div></div>
+        <div class="recovery-callout"><div class="callout-icon">ⓘ</div><div><strong>Preview first. Human approval always.</strong><p>Preview does not reserve resources. Applying replaces only unapproved proposals; approved, in-transit and arrived cases remain locked. All names, locations, capacities and vehicles are simulated demo data.</p></div></div>
+        <div class="metrics-grid allocation-metrics">
+          <article class="metric-card"><div class="metric-top"><span>Cases considered</span><span class="metric-icon sand">♧</span></div><div class="metric-value" id="allocationConsidered">—</div><div class="metric-foot">Registered + pending proposals</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Feasible proposals</span><span class="metric-icon mint">✓</span></div><div class="metric-value" id="allocationProposed">—</div><div class="metric-foot">Joint shelter + vehicle allocation</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Held for review</span><span class="metric-icon peach">!</span></div><div class="metric-value" id="allocationHeld">—</div><div class="metric-foot">Consent or resource constraints</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Animal units planned</span><span class="metric-icon blue">♞</span></div><div class="metric-value" id="allocationUnits">—</div><div class="metric-foot">Illustrative prototype capacity units</div></article>
+        </div>
+        <section class="panel allocation-panel"><div class="panel-heading"><div><div class="eyebrow">OPTIMIZED PROPOSAL</div><h2>Recommended resource assignments</h2><p class="panel-subcopy" id="allocationMethod">Run a preview to compare all available options.</p></div><span class="data-count" id="allocationQuality">Not run</span></div><div class="table-wrap"><table class="allocation-table"><thead><tr><th>HOUSEHOLD / CARE FLAGS</th><th>SHELTER</th><th>VEHICLE</th><th>FIT</th><th>EXPLANATION</th></tr></thead><tbody id="allocationRows"><tr><td colspan="5" class="loading-cell">No optimization preview yet. Select “Refresh preview”.</td></tr></tbody></table></div></section>
+        <section class="panel allocation-panel"><div class="panel-heading"><div><div class="eyebrow">UNALLOCATED / CONSTRAINTS</div><h2>Cases requiring human coordination</h2></div><span class="data-count" id="allocationUnallocatedCount">0 cases</span></div><div id="allocationUnallocated" class="allocation-unassigned"><div class="empty-state">No preview has been generated.</div></div></section>
+        <div class="detail-box detail-wide allocation-method"><small>OPTIMIZATION OBJECTIVE</small><p id="allocationObjective">Maximize the number of households served, then favor cases with explicit care-attention needs, then maximize match quality.</p><p class="table-note">Care-attention points are workflow flags based only on owner-entered notes. They are not a medical risk score or veterinary triage. Approximate straight-line distance is not a safe road route.</p></div>
+      </section>
+
+      <section class="page-section" id="page-operations">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">DISPATCH & RECOVERY</div><h1>Every handover, <em>accounted for.</em></h1><p class="heading-copy">Proposals move through human approval, transit, shelter arrival and owner reunification.</p></div><button class="button button-primary" onclick="runCoordination()">◈ Preview allocation</button></div>
+        <div class="workflow-steps"><div class="workflow-step"><span>01</span><b>Proposed</b><small>Awaiting dispatcher review</small></div><div class="workflow-step"><span>02</span><b>Approved</b><small>Human approved</small></div><div class="workflow-step"><span>03</span><b>In transit</b><small>Handover underway</small></div><div class="workflow-step"><span>04</span><b>Arrived</b><small>Shelter confirmed</small></div><div class="workflow-step"><span>05</span><b>Reunified</b><small>Owner confirms return</small></div></div>
+        <section class="panel table-panel"><div class="panel-heading"><div><div class="eyebrow">ACTIVE CASES</div><h2>Dispatch & recovery queue</h2></div><span class="data-count" id="assignmentCountLabel">0 cases</span></div><div class="table-wrap"><table><thead><tr><th>CASE / HOUSEHOLD</th><th>DESTINATION</th><th>TRANSPORT</th><th>STATUS</th><th>NEXT ACTION</th></tr></thead><tbody id="assignmentRows"><tr><td colspan="5" class="loading-cell">No proposals created yet.</td></tr></tbody></table></div></section>
+        <div class="recovery-callout"><div class="callout-icon">♡</div><div><strong>Recovery is part of the response.</strong><p>A case should not be considered complete merely because an animal reaches a shelter. Owner contact, care records, consent and reunification must be tracked.</p></div></div>
+      </section>
+
+      <section class="page-section" id="page-agents">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">TRANSPARENT AI OPERATIONS</div><h1>Agent decisions, <em>made visible.</em></h1><p class="heading-copy">Inspect what each specialist agent did, why it made a recommendation and where a human must decide.</p></div><button class="button button-primary" onclick="runCoordination()">Preview allocation ◈</button></div>
+        <div class="agent-explainer-grid">
+          <article><span class="agent-avatar alert-agent">⚑</span><h3>Alert Agent</h3><p>Summarizes manually entered hazard context. It does not claim to verify an official warning.</p><small>INPUT → ALERT TEXT + SEVERITY</small></article>
+          <article><span class="agent-avatar inventory-agent">♧</span><h3>Animal Inventory Agent</h3><p>Structures species and counts from a household record or free-text donor message.</p><small>INPUT → HOUSEHOLD INVENTORY</small></article>
+          <article><span class="agent-avatar matching-agent">⌂</span><h3>Shelter Matching Agent</h3><p>Scores only listed species compatibility, remaining capacity, care facilities and approximate proximity.</p><small>OUTPUT → EXPLAINABLE MATCHES</small></article>
+          <article><span class="agent-avatar logistics-agent">⇄</span><h3>Logistics Agent</h3><p>Proposes a demo vehicle and shelter if capacity rules pass. It does not create a safe road route.</p><small>OUTPUT → HUMAN-REVIEWABLE PROPOSAL</small></article>
+          <article><span class="agent-avatar recovery-agent">♡</span><h3>Recovery Agent</h3><p>Creates an owner-consent, animal-care, arrival and reunification checklist.</p><small>OUTPUT → RECOVERY CHECKLIST</small></article>
+          <article><span class="agent-avatar logistics-agent">◈</span><h3>Resource Allocation Agent</h3><p>Compares households as one batch, respects shared shelter capacity and one-vehicle constraints, and explains why a case is allocated or held.</p><small>OUTPUT → GLOBAL OPTIMIZATION + CONSTRAINT EXPLANATIONS</small></article>
+          <article><span class="agent-avatar alert-agent">⌁</span><h3>Official Alert Intake Agent</h3><p>Fetches NDMA SACHET all-India CAP RSS items on demand, keeps source links and publication timestamps, and supports keyword filtering.</p><small>OUTPUT → SOURCE-LINKED ALERT RECORDS</small></article>
+          <article><span class="agent-avatar recovery-agent">✳</span><h3>Preparedness Agent</h3><p>Builds a multilingual readiness checklist and data/resource gap summary from registered demo records. It never issues evacuation orders.</p><small>OUTPUT → HUMAN-REVIEWABLE PREPAREDNESS BRIEF</small></article>
+        </div>
+        <section class="panel log-panel"><div class="panel-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recent agent activity</h2></div><span class="live-pulse"><i></i> LOGGING ON</span></div><div id="agentLogs" class="activity-list"><div class="empty-state">Agent activity will appear here after a coordination run.</div></div></section>
+      </section>
+
+
+      <section class="page-section" id="page-preparedness">
+        <div class="page-heading compact-heading">
+          <div><div class="eyebrow">EARLY PREPAREDNESS / SOURCE-AWARE INTELLIGENCE</div><h1>Prepare before <em>pressure rises.</em></h1><p class="heading-copy">Fetch official NDMA SACHET alerts, review their original source, and prepare a livestock-inclusive readiness checklist. No automatic dispatch is performed.</p></div>
+          <div class="heading-actions"><button class="button button-secondary" onclick="loadOfficialAlerts(true)">↻ Refresh official alerts</button><button class="button button-primary" onclick="generatePreparedness('manual_demo')">Build demo readiness brief</button></div>
+        </div>
+        <div class="recovery-callout"><div class="callout-icon">ⓘ</div><div><strong>Official source, human-led action.</strong><p>Alerts are fetched on demand from the NDMA SACHET all-India CAP RSS feed. Check the original bulletin and local district / SDMA instructions. This app does not determine evacuation zones or issue orders.</p></div></div>
+        <section class="panel alert-feed-panel">
+          <div class="panel-heading"><div><div class="eyebrow">OFFICIAL ALERT INTAKE</div><h2>NDMA SACHET CAP feed</h2><p class="panel-subcopy" id="officialFeedMeta">Not fetched yet. Connect to the internet and refresh.</p></div><a class="text-button" href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">Open SACHET portal ↗</a></div>
+          <div class="feed-tools"><label class="search-label">Filter by state, district or hazard<input id="alertSearch" type="search" placeholder="e.g. Andhra Pradesh, Kakinada, heavy rain" onkeydown="if(event.key==='Enter')loadOfficialAlerts(true)" /></label><button class="button button-secondary" onclick="loadOfficialAlerts(true)">Search feed</button></div>
+          <div id="officialAlertsList" class="official-alerts-list"><div class="empty-state">Official alerts will appear here after you fetch the feed.</div></div>
+        </section>
+        <section class="panel preparedness-panel">
+          <div class="panel-heading"><div><div class="eyebrow">PREPAREDNESS AGENT</div><h2 id="preparednessTitle">Animal-inclusive readiness brief</h2><p class="panel-subcopy" id="preparednessSource">Select a fetched alert or build a brief from the simulated scenario.</p></div><div class="heading-actions"><select id="preparednessLanguage" aria-label="Preparedness language" onchange="generatePreparednessFromCurrent()"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select><button class="button button-secondary" onclick="readPreparednessAloud()">🔊 Read aloud</button><button class="button button-secondary" onclick="downloadPreparednessReport()">↓ Export CSV</button><button class="button button-secondary" onclick="window.print()">▣ Print / Save PDF</button></div></div>
+          <div class="metrics-grid mini-metrics readiness-metrics">
+            <article class="metric-card"><div class="metric-top"><span>Households</span><span class="metric-icon sand">♧</span></div><div class="metric-value" id="prepHouseholds">—</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Animals recorded</span><span class="metric-icon mint">♞</span></div><div class="metric-value" id="prepAnimals">—</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Record completeness</span><span class="metric-icon blue">✓</span></div><div class="metric-value" id="prepCompleteness">—</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Free shelter units</span><span class="metric-icon peach">⌂</span></div><div class="metric-value" id="prepCapacity">—</div></article>
+          </div>
+          <div class="preparedness-columns">
+            <section class="prep-subpanel"><div class="eyebrow">RESOURCE / DATA GAPS</div><h3>What needs attention</h3><div id="preparednessGaps" class="prep-gap-list"><div class="empty-state">Generate a brief to inspect gaps.</div></div></section>
+            <section class="prep-subpanel"><div class="eyebrow">GENERAL PREPAREDNESS</div><h3 id="preparednessActionsTitle">Recommended checklist</h3><div id="preparednessActions" class="prep-action-list"><div class="empty-state">Generate a brief to view the checklist.</div></div></section>
+          </div>
+          <div class="preparedness-disclaimer" id="preparednessDisclaimer">This is a planning aid, not an evacuation order, medical assessment, shelter certification or safe-route recommendation.</div>
+        </section>
+      </section>
+
+      <section class="page-section" id="page-map">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">FIELD VISIBILITY / GEO-SPATIAL VIEW</div><h1>See the network, <em>not just the queue.</em></h1><p class="heading-copy">Explore simulated household and shelter points and the currently proposed handover links.</p></div><button class="button button-secondary" onclick="fitFieldMap()">◎ Fit all points</button></div>
+        <div class="recovery-callout"><div class="callout-icon">ⓘ</div><div><strong>Map visualization only — not navigation.</strong><p>Household coordinates, shelter points and connector lines are fictional demonstration data. Connector lines show proposed relationships, not roads. There is no road-closure, flood-depth or route-safety layer.</p></div></div>
+        <section class="panel field-map-panel"><div class="panel-heading"><div><div class="eyebrow">SIMULATED RESPONSE AREA</div><h2>Households, shelters & handover links</h2></div><div class="map-legend"><span><i class="legend-dot household-dot"></i> Households</span><span><i class="legend-dot shelter-dot"></i> Shelters</span><span><i class="legend-line"></i> Assignment connector</span></div></div><div id="fieldMap" class="field-map"></div><div id="fieldMapFallback" class="empty-state" hidden>Interactive map tiles could not load. The command-centre schematic remains available.</div><div class="map-footer"><span id="fieldMapMeta">Map not initialized.</span><span class="map-caveat">OpenStreetMap basemap · Fictional records · Not for navigation</span></div></section>
+      </section>
+
+      <footer class="app-footer"><span>JeevaRoute AI v6.0.0 · Animal-inclusive disaster preparedness prototype</span><span>Built for human-led coordination, not autonomous emergency dispatch.</span></footer>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <dialog class="modal" id="householdModal">
+    <form method="dialog" class="modal-card" id="householdForm" onsubmit="return false;">
+      <div class="modal-header"><div><div class="eyebrow">COMMUNITY REGISTRY</div><h2>Register a household</h2><p>Use fictional details for this demo. Get consent before recording real personal information.</p></div><button class="modal-close" type="button" onclick="closeModal('householdModal')">×</button></div>
+      <div class="form-grid"><label>Owner / contact name<input name="owner_name" required placeholder="e.g. Ramu Naidu"/></label><label>Village / area<input name="village" required placeholder="e.g. Demo Hamlet A"/></label><label>Contact number<input name="contact" placeholder="Optional demo contact"/></label><label>Latitude<input name="lat" type="number" step="any" required value="16.62"/></label><label>Longitude<input name="lon" type="number" step="any" required value="82.18"/></label><div class="form-full"><div class="field-label">ANIMAL COUNTS</div><div class="animal-input-grid"><label>Cows<input name="cow" type="number" min="0" value="0"/></label><label>Buffaloes<input name="buffalo" type="number" min="0" value="0"/></label><label>Goats<input name="goat" type="number" min="0" value="0"/></label><label>Sheep<input name="sheep" type="number" min="0" value="0"/></label><label>Chickens<input name="chicken" type="number" min="0" value="0"/></label><label>Dogs<input name="dog" type="number" min="0" value="0"/></label></div></div><div class="form-full"><div class="field-label">OR DESCRIBE THE ANIMALS</div><div class="voice-row"><select id="voiceLanguage" aria-label="Voice language"><option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option></select><button class="button button-secondary" type="button" onclick="startVoiceCapture()">🎙 Speak inventory</button></div><textarea id="animalMessage" name="animal_message" rows="2" placeholder="Example: We have 3 cows and 5 goats. You can type a voice transcript here."></textarea><small class="field-help">Voice capture depends on browser support. The parser only extracts explicit counts; confirm every count manually.</small></div><label class="form-full">Special care / handling notes<textarea name="special_needs" rows="2" placeholder="Medication, mobility, separate pen, handling needs…"></textarea></label><label class="consent-check form-full"><input type="checkbox" name="owner_consent" required/> Owner has given consent for this information to be recorded (required for real cases).</label></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" onclick="closeModal('householdModal')">Cancel</button><button type="button" class="button button-primary" onclick="submitHousehold()">Save household <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="alertModal">
+    <form method="dialog" class="modal-card" onsubmit="return false;"><div class="modal-header"><div><div class="eyebrow">SCENARIO CONTROL</div><h2>Update hazard scenario</h2><p>Manual simulation input only. It is not an official warning feed.</p></div><button class="modal-close" type="button" onclick="closeModal('alertModal')">×</button></div><label>Scenario severity<select id="alertSeverity"><option>Watch</option><option>Warning</option><option>Emergency</option><option>Information</option></select></label><label>Scenario description<textarea id="alertDescription" rows="4" placeholder="Describe a simulated hazard scenario…"></textarea></label><div class="modal-actions"><button type="button" class="button button-quiet" onclick="closeModal('alertModal')">Cancel</button><button type="button" class="button button-primary" onclick="saveAlert()">Save scenario</button></div></form>
+  </dialog>
+
+  <dialog class="modal detail-modal" id="detailModal"><div class="modal-card"><div class="modal-header"><div><div class="eyebrow">HOUSEHOLD RECORD</div><h2 id="detailTitle">Household details</h2></div><button class="modal-close" onclick="closeModal('detailModal')">×</button></div><div id="detailBody"></div><div class="modal-actions"><button class="button button-secondary" onclick="closeModal('detailModal')">Close</button></div></div></dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
