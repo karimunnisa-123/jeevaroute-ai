@@ -1,4 +1,4 @@
-# JeevaRoute AI — Full Release 6.0.0
+# JeevaRoute AI — Full Release 6.0.1
 
 **Protect every life. Protect every livelihood.**
 
@@ -164,3 +164,9 @@ The package includes unit tests for animal parsing, shelter matching, consent ga
 - Validate road closures, bridge status, flood depth and responder-approved routes before any navigation or dispatch feature is considered.
 - Protect precise household locations and contact details. Add authentication, role-based access, encryption, audit retention, backups and secure hosting.
 - Conduct field testing with authorized responders and veterinarians. Do not use AI-generated recommendations as a substitute for their decisions.
+
+
+## 6.0.1 visual update
+- Replaced the local demo account label with the co-founder identity.
+- Added a branded footer credit: Built with purpose by Shaik Karimunnisa, Co-Founder.
+- Refined the palette to a coastal botanical theme: deep teal, eucalyptus, warm ivory and restrained amber.

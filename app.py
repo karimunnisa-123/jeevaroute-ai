@@ -503,7 +503,7 @@ def reset_demo():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"ok": True, "app": "JeevaRoute AI", "version": "6.0.0", "mode": "simulation-first prototype"})
+    return jsonify({"ok": True, "app": "JeevaRoute AI", "version": "6.0.1", "mode": "simulation-first prototype"})
 
 
 init_db()

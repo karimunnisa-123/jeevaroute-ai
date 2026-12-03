@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='6.0.1') }}" />
 </head>
 <body>
   <div class="app-shell">
@@ -36,9 +36,8 @@
         <p>All people, locations, capacities and vehicles are fictional demo data.</p>
       </div>
       <div class="profile-row">
-        <div class="profile-avatar">JR</div>
-        <div><strong>Response operator</strong><small>Local demo session</small></div>
-        <span class="profile-dots">•••</span>
+        <div class="profile-avatar">SK</div>
+        <div><strong>Shaik Karimunnisa</strong><small>Co-Founder · JeevaRoute AI</small></div>
       </div>
     </aside>
 
@@ -195,7 +194,18 @@
         <section class="panel field-map-panel"><div class="panel-heading"><div><div class="eyebrow">SIMULATED RESPONSE AREA</div><h2>Households, shelters & handover links</h2></div><div class="map-legend"><span><i class="legend-dot household-dot"></i> Households</span><span><i class="legend-dot shelter-dot"></i> Shelters</span><span><i class="legend-line"></i> Assignment connector</span></div></div><div id="fieldMap" class="field-map"></div><div id="fieldMapFallback" class="empty-state" hidden>Interactive map tiles could not load. The command-centre schematic remains available.</div><div class="map-footer"><span id="fieldMapMeta">Map not initialized.</span><span class="map-caveat">OpenStreetMap basemap · Fictional records · Not for navigation</span></div></section>
       </section>
 
-      <footer class="app-footer"><span>JeevaRoute AI v6.0.0 · Animal-inclusive disaster preparedness prototype</span><span>Built for human-led coordination, not autonomous emergency dispatch.</span></footer>
+      <footer class="app-footer">
+        <div class="footer-brandline">
+          <strong>JeevaRoute AI</strong>
+          <small>Protect every life. Protect every livelihood.</small>
+        </div>
+        <div class="footer-credit">
+          <span class="footer-credit-label">BUILT WITH PURPOSE BY</span>
+          <strong>Shaik Karimunnisa</strong>
+          <small>Co-Founder · JeevaRoute AI</small>
+        </div>
+        <div class="footer-note">Animal-inclusive disaster preparedness prototype<br/>Human-led coordination · Not an autonomous emergency dispatch service</div>
+      </footer>
     </main>
   </div>
 

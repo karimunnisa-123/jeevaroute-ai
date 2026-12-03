@@ -31,3 +31,11 @@ This full release combines the earlier V1 and V2 application with the planned pr
 - Python modules compiled successfully.
 - JavaScript syntax check passed.
 - Live Flask launch and remote feed / map network access were not tested in the packaging environment because Flask was unavailable and external DNS was unavailable there.
+
+
+## 6.0.1 — Brand and visual refinement
+- Updated the sidebar identity to Shaik Karimunnisa, Co-Founder · JeevaRoute AI.
+- Removed the “Local demo session” wording from the profile area.
+- Added a page footer credit and a professional brand signature.
+- Refined the color palette while preserving the existing forest/ivory visual identity.
+- Preserved simulation and human-led coordination disclosures.
