@@ -1,4 +1,4 @@
-# JeevaRoute AI — Full Release 6.0.1
+# JeevaRoute AI — Full Release 6.0.2
 
 **Protect every life. Protect every livelihood.**
 
@@ -11,7 +11,7 @@ JeevaRoute AI is a simulation-first, multi-agent coordination prototype for anim
 ### V1 — Core response workspace
 - Command-centre dashboard with household, animal, shelter and vehicle metrics.
 - Household registry with consent acknowledgement, animal counts and special-care notes.
-- SQLite persistence, activity log, resettable demo data and human-reviewed case statuses.
+- SQLite persistence, activity log, human-reviewed case statuses and an optional administrator-only demo reset (disabled by default).
 - Fictional coastal response-area schematic.
 
 ### V2 — Global resource allocation
@@ -81,6 +81,16 @@ You can also double-click `run_windows.bat`. It creates the virtual environment 
 
 `GEMINI_MODEL` defaults to `gemini-3.8-flash`. This is configurable. The model is only asked to extract explicit animal counts into a constrained JSON object. Counts must still be checked by the household owner or an authorized person. If the API is not configured or fails, the local parser is used.
 
+
+### Protected demo reset (optional administrator tool)
+
+The public interface does not show a demo-reset action by default, and the reset API returns `404` unless explicitly enabled. To enable it temporarily for a trusted administrator, set both server-side environment variables:
+
+- `DEMO_RESET_ENABLED=true`
+- `DEMO_RESET_TOKEN` to a randomly generated secret of at least 32 characters
+
+When enabled, an **Administrator tools** panel appears in the footer. The administrator must enter the token before restoring the fictional starter dataset. The token is checked server-side using a constant-time comparison and is never returned by the status endpoint. Do not enable this on an untrusted public instance. Disable it again after use by setting `DEMO_RESET_ENABLED=false` and removing the token.
+
 ## Main application workflow
 
 1. Open **Command center** and inspect the SIMULATION MODE badge.
@@ -93,7 +103,7 @@ You can also double-click `run_windows.bat`. It creates the virtual environment 
 8. Open **Field map** to inspect fictional household and shelter points and assignment connectors. These connectors are not road routes.
 9. Open **Dispatch & recovery** and progress a case only through the human-reviewed sequence: approve → in transit → arrived → reunified.
 10. Open **Agent activity** to inspect the audit trail.
-11. Reset demo data before recording a clean walkthrough.
+11. Keep the demo reset disabled on the public deployment. If you need to restore the fictional dataset, enable it temporarily with a strong server-side administrator token, use the protected Administrator tools panel, then disable it again.
 
 ## Agent architecture
 

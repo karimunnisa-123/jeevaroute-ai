@@ -39,3 +39,9 @@ This full release combines the earlier V1 and V2 application with the planned pr
 - Added a page footer credit and a professional brand signature.
 - Refined the color palette while preserving the existing forest/ivory visual identity.
 - Preserved simulation and human-led coordination disclosures.
+
+
+## Public-facing admin safety update
+- Removed the demo reset action from the public Safe shelters page; it now offers a harmless data refresh.
+- Added a protected Administrator tools panel that is hidden unless `DEMO_RESET_ENABLED=true` and a 32+ character `DEMO_RESET_TOKEN` are configured server-side.
+- Protected `POST /api/reset-demo` with a constant-time token comparison. The destructive endpoint is unavailable by default.

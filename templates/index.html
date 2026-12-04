@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='6.0.1') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='6.0.2') }}" />
 </head>
 <body>
   <div class="app-shell">
@@ -120,7 +120,7 @@
       </section>
 
       <section class="page-section" id="page-shelters">
-        <div class="page-heading compact-heading"><div><div class="eyebrow">RESOURCE NETWORK</div><h1>Safe shelters & <em>available fleet.</em></h1><p class="heading-copy">Review each simulated shelter's species compatibility, care facilities and capacity.</p></div><button class="button button-secondary" onclick="resetDemo()">↺ Reset demo data</button></div>
+        <div class="page-heading compact-heading"><div><div class="eyebrow">RESOURCE NETWORK</div><h1>Safe shelters & <em>available fleet.</em></h1><p class="heading-copy">Review each simulated shelter's species compatibility, care facilities and capacity.</p></div><button class="button button-secondary" onclick="loadDashboard()">↻ Refresh data</button></div>
         <div class="two-column-panels"><section class="panel"><div class="panel-heading"><div><div class="eyebrow">HOST LOCATIONS</div><h2>Temporary shelters</h2></div><span class="data-count" id="shelterCountLabel">0 shelters</span></div><div id="shelterCards" class="shelter-list"></div></section><section class="panel"><div class="panel-heading"><div><div class="eyebrow">TRANSPORT RESOURCES</div><h2>Vehicle availability</h2></div><span class="data-count" id="vehicleCountLabel">0 vehicles</span></div><div id="vehicleCards" class="vehicle-list"></div><div class="safety-footnote"><strong>Before dispatch:</strong> verify animal handling capability, vehicle fitness, legal requirements, driver availability and road conditions with the relevant local authority.</div></section></div>
       </section>
 
@@ -205,6 +205,14 @@
           <small>Co-Founder · JeevaRoute AI</small>
         </div>
         <div class="footer-note">Animal-inclusive disaster preparedness prototype<br/>Human-led coordination · Not an autonomous emergency dispatch service</div>
+        <details class="admin-tools" id="adminTools" hidden>
+          <summary>Administrator tools</summary>
+          <div class="admin-tools-content">
+            <strong>Demo data administration</strong>
+            <p>Restricted action. Restores the fictional starter dataset and deletes current demo households, assignments and activity history.</p>
+            <button class="button button-secondary" type="button" onclick="resetDemo()">Restore demo dataset</button>
+          </div>
+        </details>
       </footer>
     </main>
   </div>

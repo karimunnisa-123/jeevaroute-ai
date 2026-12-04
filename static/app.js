@@ -182,10 +182,24 @@ async function updateAssignment(id,status){
   try{await api(`/api/assignments/${id}/status`,{method:'POST',body:JSON.stringify({status})});await loadDashboard();toast(`Case updated: ${status.replaceAll('_',' ')}.`);}
   catch(e){toast(e.message,'error');}
 }
+async function loadAdminStatus(){
+  try{
+    const status=await api('/api/admin/status');
+    const panel=$('adminTools');
+    if(panel) panel.hidden=!status.demo_reset_enabled;
+  }catch(_){
+    const panel=$('adminTools');
+    if(panel) panel.hidden=true;
+  }
+}
 async function resetDemo(){
-  if(!confirm('Reset all changes and restore the fictional demonstration scenario?'))return;
-  try{await api('/api/reset-demo',{method:'POST',body:'{}'});await loadDashboard();toast('Demo data restored.');navigate('overview');}
-  catch(e){toast(e.message,'error');}
+  const token=window.prompt('Enter the administrator reset token. This action permanently clears current demo records and restores the fictional starter dataset.');
+  if(!token)return;
+  if(!confirm('Confirm demo reset? Current demo households, assignments and activity history will be deleted.'))return;
+  try{
+    await api('/api/reset-demo',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':token},body:'{}'});
+    await loadDashboard();toast('Fictional demo dataset restored.');navigate('overview');
+  }catch(e){toast(e.message,'error');}
 }
 function showPlan(id){
   const a=dashboardData.assignments.find(x=>x.id===id);if(!a)return;
@@ -331,4 +345,5 @@ function fitFieldMap(){
 (function init(){
   const date=new Date();$('todayLabel').textContent=date.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();
   loadDashboard();
+  loadAdminStatus();
 })();

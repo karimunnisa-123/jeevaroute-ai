@@ -1,4 +1,4 @@
-# JeevaRoute AI — Test Report (6.0.0)
+# JeevaRoute AI — Test Report (6.0.2)
 
 ## Automated unit tests
 
@@ -8,7 +8,7 @@ Run command:
 python -m unittest discover -s tests -v
 ```
 
-Latest result during full-release packaging: **19 tests passed**.
+Latest result after the protected administrator reset update: **24 tests passed**.
 
 Coverage includes:
 - English, Telugu and Hindi explicit animal inventory parsing.
@@ -27,10 +27,11 @@ Coverage includes:
 
 ## Static checks
 
-- Python compilation: `app.py`, `agents.py`, `intelligence.py`.
+- Python compilation: `app.py`, `agents.py`, `intelligence.py`, `security.py`.
 - JavaScript syntax: `node --check static/app.js`.
+- Demo-reset security checks: disabled-by-default behavior, minimum token length, missing/wrong token rejection, and valid-token matching.
 - ZIP integrity check performed when building the release archive.
 
 ## Integration-test limitation
 
-The build environment used for packaging did not have Flask installed and could not resolve external hostnames. Therefore the complete Flask server, live NDMA HTTP request and external Leaflet/OpenStreetMap rendering were not launch-tested in this build environment. The SACHET parser and preparedness logic were unit-tested against a local fixture. Install dependencies on the user's laptop, run the application, and verify the on-demand external integrations before the final public demo.
+The build environment used for packaging did not have Flask installed and could not resolve external hostnames. Therefore the complete Flask server, live NDMA HTTP request and external Leaflet/OpenStreetMap rendering were not launch-tested in this build environment. The SACHET parser and preparedness logic were unit-tested against a local fixture. The protected demo-reset token helper was unit-tested; the Flask HTTP endpoints still need to be smoke-tested after dependencies are installed. Install dependencies on the user's laptop, run the application, and verify the on-demand external integrations before the final public demo.

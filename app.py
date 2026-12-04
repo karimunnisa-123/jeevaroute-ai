@@ -12,6 +12,7 @@ from flask import Flask, jsonify, render_template, request
 
 from agents import Orchestrator, animal_units, parse_inventory_rules
 from intelligence import AlertFeedError, PreparednessAgent, fetch_sachet_alerts
+from security import demo_reset_is_enabled, demo_reset_token_matches
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -488,8 +489,21 @@ def field_map_data():
                     "simulation_only": True,
                     "notice": "All seeded coordinates and all connectors are fictional demo data. Connectors are not road routes or evacuation guidance."})
 
+@app.get("/api/admin/status")
+def admin_status():
+    # Never return the token or any secret material to the browser.
+    return jsonify({"demo_reset_enabled": demo_reset_is_enabled()})
+
+
 @app.post("/api/reset-demo")
 def reset_demo():
+    configured_token = os.getenv("DEMO_RESET_TOKEN", "").strip()
+    if not demo_reset_is_enabled():
+        # Keep the destructive endpoint unavailable on public deployments by default.
+        return jsonify({"error": "Demo reset is disabled."}), 404
+    supplied_token = request.headers.get("X-Admin-Token", "")
+    if not demo_reset_token_matches(supplied_token, configured_token):
+        return jsonify({"error": "Administrator authorization failed."}), 403
     with db() as conn:
         conn.execute("DELETE FROM assignments")
         conn.execute("DELETE FROM agent_logs")
